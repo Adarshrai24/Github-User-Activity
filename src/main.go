@@ -15,6 +15,10 @@ type Events struct {
 	} `json:"repo"`
 }
 
+type key struct {
+	EventType string 
+	RepoName string
+}
 
 func main() {
 	if len(os.Args) < 2 {
@@ -46,17 +50,22 @@ func main() {
 		fmt.Println("Error:", err)
 		return
 	}
-	
+	store := make(map[key]int)
 	for _, i := range events {
 		eventType := i.Type
+		store[key{eventType, i.Repo.Name}]++
+	}
+	for k, v := range store {
+		eventType := k.EventType
+		repoName := k.RepoName
 		if eventType == "PushEvent" {
-			fmt.Println("Pushed to", i.Repo.Name)
+			fmt.Println("Pushed", v, "times in", repoName)
 		} else if eventType == "WatchEvent" {
-			fmt.Println("Starred", i.Repo.Name)
+			fmt.Println("Starred", repoName)
 		} else if eventType == "CreateEvent" {
-			fmt.Println("Created something in", i.Repo.Name)
+			fmt.Println("Created something", v, "times in", repoName)
 		} else {
-			fmt.Println("Did", eventType, "in", i.Repo.Name)
+			fmt.Println("Did", eventType, v, "times in", repoName)
 		}
 	}
 }
